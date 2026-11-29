@@ -12,6 +12,19 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon_192.png">
 <link rel="apple-touch-icon" href="icons/icon_192.png">
 <meta name="description" content="صقر الواحة: لعبة أركيد عربية — احمِ الواحة من أسراب الجراد.">
+<link rel="canonical" href="https://tokyo503.github.io/oasis-falcon/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tokyo 503">
+<meta property="og:title" content="صقر الواحة — لعبة مجانية في المتصفح">
+<meta property="og:description" content="احمِ الواحة من أسراب الجراد. العب الحين بدون تحميل، أو نزّلها على أندرويد.">
+<meta property="og:url" content="https://tokyo503.github.io/oasis-falcon/">
+<meta property="og:image" content="https://tokyo503.github.io/oasis-falcon/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ar_SA">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="صقر الواحة — لعبة مجانية في المتصفح">
+<meta name="twitter:image" content="https://tokyo503.github.io/oasis-falcon/og-image.jpg">
 <title>صقر الواحة</title>
 <style>
   :root { --sand:#f4c27a; --ink:#2b1a10; --gold:#ffd25e; --panel:rgba(43,26,16,.78); }
@@ -65,6 +78,13 @@
   #submitBtn:disabled { opacity:.5; }
   #submitMsg { font-size:13px; min-height:1.2em; margin:4px 0 0; }
   #scores { margin:8px 0 0; padding:0; list-style:none; font-size:16px; line-height:1.9; opacity:.9; font-variant-numeric:tabular-nums; }
+  .screen > * { flex-shrink:0; }  /* a tall screen scrolls instead of squashing lines into each other */
+  #pauseBtn { position:fixed; bottom:max(24px, env(safe-area-inset-bottom)); right:calc(max(16px, env(safe-area-inset-right)) + 58px); width:48px; height:48px;
+    border-radius:50%; border:2px solid #fff6; background:var(--panel); color:#fff; font-size:20px; z-index:5; }
+  body:not(.playing) #pauseBtn { display:none; }
+  #pause { background:rgba(20,8,18,.8); z-index:7; }
+  .btn3 { margin-top:12px; font-size:16px; padding:9px 22px; background:#0006; color:#fff; border:2px solid #fff5; box-shadow:none; }
+  #overBest.newBest { color:var(--gold); font-size:20px; font-weight:800; }
   .hidden { display:none !important; }
   .legend { display:flex; gap:14px; flex-wrap:wrap; justify-content:center; margin-top:10px; font-size:14px; }
   .legend span { background:#0005; padding:6px 10px; border-radius:10px; }
@@ -89,6 +109,7 @@
 <div id="shieldPill" class="hidden"><span data-i18n="shield"></span> <span id="shieldBar"></span></div>
 <button id="dive" data-i18n="dive"></button>
 <button id="mute" data-i18n-label="sound">🔊</button>
+<button id="pauseBtn" type="button" data-i18n-label="pause">⏸</button>
 
 <div id="start" class="screen">
   <button id="langBtn" type="button" data-i18n="langSwitch"></button>
@@ -112,6 +133,12 @@
   <div id="upChoices"></div>
 </div>
 
+<div id="pause" class="screen hidden">
+  <h1 style="font-size:clamp(32px,9vw,52px)" data-i18n="paused"></h1>
+  <button class="btn" id="resumeBtn" type="button" data-i18n="resume"></button>
+  <button class="btn btn3" id="pauseMenuBtn" type="button" data-i18n="menu"></button>
+</div>
+
 <div id="over" class="screen hidden">
   <h1 id="overTitle"></h1>
   <p id="overScore" style="font-size:22px"></p>
@@ -125,6 +152,7 @@
   <ol id="scores"></ol>
   <button class="btn" id="again" data-i18n="again"></button>
   <button class="btn btn2" id="shareBtn" type="button" data-i18n="share"></button>
+  <button class="btn btn3" id="menuBtn" type="button" data-i18n="menu"></button>
 </div>
 
 <script>
@@ -156,6 +184,7 @@ const I18N = {
     start: 'ابدأ', again: 'العب مجدداً', chooseUpgrade: 'اختر ترقية', globalBoard: '🏆 الترتيب العالمي', share: '📸 شارك نتيجتك', shareBeat: 'تقدر تغلبني؟', shareText: 'جبت {0} نقطة في صقر الواحة 🦅 تقدر تغلبني؟', daily: '🗓️ تحدي اليوم: {0}', dailyTitle: 'تحدي اليوم', dailyBoard: '🗓️ ترتيب اليوم: {0}', tw_tornado: 'يوم الزوابع', tw_royal: 'يوم الجراد الملكي', tw_scorpion: 'يوم العقارب', tw_dates: 'مطر التمر', tw_queen: 'الملكة تبكّر', tw_swift: 'يوم السرعة', yourName: 'اسمك', submit: 'أرسل نتيجتي',
     overDry: 'جفّت الواحة', overDown: 'سقط الصقر', overScore: 'النقاط: {0} — الموجة {1}', best: 'أفضل نتيجة: {0}', topLocal: 'أفضل النتائج',
     topRow: '{0}. {1} — الموجة {2}', boardRow: '{0} · م{1}', newSkin: '🔓 شكل جديد: {0}', skinLabel: 'الشكل: {0}', unlockHint: 'افتح: {0} — {1}', allSkins: 'فتحت كل الأشكال!',
+    pause: 'إيقاف مؤقت', paused: 'متوقّف مؤقتاً', resume: 'متابعة', menu: '🏠 القائمة', newBest: '🎉 رقم قياسي جديد: {0}',
     again2: 'مرة أخرى!', shieldGot: 'درع الريح!', queen: 'ملكة الجراد!', queenEscape: 'هربت الملكة! -{0}', queenKill: 'هزمت الملكة! +{0} ماء', queenBlock: 'انقضّ عليها!',
     sending: 'جارٍ الإرسال…', sent: 'تم! ترتيبك العالمي: {0}', nameFirst: 'اكتب اسمك أولاً.', sendFail: 'تعذّر الإرسال، حاول لاحقاً.',
     errRate: 'انتظر قليلاً قبل الإرسال مرة أخرى.', errName: 'اكتب اسماً من 1 إلى 16 حرفاً.', errBlocked: 'هذا الاسم غير مسموح، اختر اسماً آخر.',
@@ -174,6 +203,7 @@ const I18N = {
     start: 'Play', again: 'Play again', chooseUpgrade: 'Choose an upgrade', globalBoard: '🏆 Global ranking', share: '📸 Share your score', shareBeat: 'Can you beat me?', shareText: 'I scored {0} in Oasis Falcon 🦅 Can you beat me?', daily: '🗓️ Daily challenge: {0}', dailyTitle: 'Daily challenge', dailyBoard: '🗓️ Today: {0}', tw_tornado: 'Tornado day', tw_royal: 'Royal day', tw_scorpion: 'Scorpion day', tw_dates: 'Date rain', tw_queen: 'Early queen', tw_swift: 'Swift day', yourName: 'Your name', submit: 'Submit score',
     overDry: 'The oasis ran dry', overDown: 'The falcon fell', overScore: 'Score: {0} — wave {1}', best: 'Best: {0}', topLocal: 'Your best runs',
     topRow: '{0}. {1} — wave {2}', boardRow: '{0} · w{1}', newSkin: '🔓 New skin: {0}', skinLabel: 'Skin: {0}', unlockHint: 'Unlock {0}: {1}', allSkins: 'All skins unlocked!',
+    pause: 'Pause', paused: 'Paused', resume: 'Continue', menu: '🏠 Menu', newBest: '🎉 New best: {0}',
     again2: 'Again!', shieldGot: 'Wind shield!', queen: 'Locust queen!', queenEscape: 'The queen escaped! -{0}', queenKill: 'Queen defeated! +{0} water', queenBlock: 'Dive on her!',
     sending: 'Sending…', sent: 'Done! Global rank: {0}', nameFirst: 'Type your name first.', sendFail: 'Could not send, try again later.',
     errRate: 'Wait a moment before sending again.', errName: 'Use a name of 1 to 16 characters.', errBlocked: 'That name is not allowed, pick another.',
@@ -830,7 +860,7 @@ function hud() {
 let lastDt = 0;
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now; lastDt = dt;
-  if (running) { update(dt); hud(); }
+  if (running && !paused) { update(dt); hud(); }
   draw(now / 1000);
   requestAnimationFrame(frame);
 }
@@ -840,7 +870,7 @@ function start(daily = false) {
   if (DAILY) { Object.assign(CFG, JSON.parse(JSON.stringify(DAILY.twist.cfg))); gameRandom = seededRandom(DAILY.seed); }
   else gameRandom = () => Math.random();
   document.body.classList.add('playing');
-  logPlay('run'); SFX.init(); newGame(); SFX.music.start(); running = true;
+  logPlay('run'); SFX.init(); newGame(); SFX.music.start(); running = true; paused = false; $('pause').classList.add('hidden');
   $('start').classList.add('hidden'); $('over').classList.add('hidden'); $('hud').classList.remove('hidden');
   if (matchMedia('(pointer:coarse)').matches) $('dive').style.display = 'flex';
 }
@@ -849,7 +879,8 @@ function gameOver(title) {
   let top = []; try { top = JSON.parse(store.get('oasisFalconTop') || '[]'); } catch (e) {}
   top.push({ score: S.score, wave: S.wave }); top.sort((a, b) => b.score - a.score); top = top.slice(0, 5);
   store.set('oasisFalconTop', JSON.stringify(top));
-  const best = Math.max(top[0].score, +(store.get('oasisFalconBest') || 0));
+  const prevBest = +(store.get('oasisFalconBest') || 0);
+  const best = Math.max(top[0].score, prevBest), newBest = S.score > prevBest && S.score > 0;
   store.set('oasisFalconBest', best);
   $('scores').innerHTML = '<li style="color:var(--gold);font-weight:700">' + t('topLocal') + '</li>' + top.map((e, i) => '<li>' + t('topRow', i + 1, e.score, e.wave) + '</li>').join('');
   $('upgrade').classList.add('hidden');
@@ -865,13 +896,33 @@ function gameOver(title) {
   renderSkin();
   $('overTitle').textContent = DAILY ? t('dailyTitle') + ' · ' + title : title;
   $('overScore').textContent = t('overScore', S.score, S.wave);
-  $('overBest').textContent = t('best', best);
+  $('overBest').textContent = newBest ? t('newBest', best) : t('best', best); $('overBest').classList.toggle('newBest', newBest);
+  if (newBest) haptic([40, 60, 40]);
   $('over').classList.remove('hidden'); $('hud').classList.add('hidden'); $('shieldPill').classList.add('hidden'); $('dive').style.display = 'none';
 }
 $('mute').textContent = SFX.muted ? '🔇' : '🔊';
 $('mute').addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); SFX.init(); $('mute').textContent = SFX.toggle() ? '🔇' : '🔊'; });
 $('play').onclick = () => start(false); $('again').onclick = () => start(!!DAILY);
 $('dailyBtn').onclick = () => start(true);
+/* Pause: button, P / Esc, or the page losing focus (a call, a notification, another tab). */
+let paused = false;
+function setPaused(on) {
+  if (!running || paused === on) return;
+  paused = on; pointer.active = false;
+  $('pause').classList.toggle('hidden', !on);
+  if (on) SFX.music.stop(); else { last = performance.now(); SFX.music.start(); }
+}
+function toMenu() {
+  running = false; paused = false; SFX.music.stop(); document.body.classList.remove('playing');
+  for (const id of ['pause', 'over', 'hud', 'shieldPill', 'upgrade']) $(id).classList.add('hidden');
+  $('dive').style.display = 'none'; $('start').classList.remove('hidden');
+  renderBest0(); renderDailyBtn(); renderSkin(); loadBoards();
+}
+$('pauseBtn').addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); setPaused(true); });
+$('resumeBtn').onclick = () => setPaused(false);
+$('pauseMenuBtn').onclick = toMenu; $('menuBtn').onclick = toMenu;
+document.addEventListener('visibilitychange', () => { if (document.hidden) setPaused(true); });
+addEventListener('blur', () => setPaused(true));
 /* Share card: a 1080x1920 picture of the run for stories and statuses. Uses the
    system share sheet when the browser can share files, else downloads the PNG. */
 let lastCard = null;
@@ -997,13 +1048,14 @@ function applyLang(lang) {
   renderSkin(); renderBest0(); renderDailyBtn(); if (S) $('wave').textContent = t('wave', S.wave);
 }
 $('langBtn').addEventListener('click', () => applyLang(LANG === 'ar' ? 'en' : 'ar'));
-const best0 = store.get('oasisFalconBest'); const renderBest0 = () => { if (best0) $('bestStart').textContent = t('best', best0); }; renderBest0();
+const renderBest0 = () => { const b = store.get('oasisFalconBest'); if (b) $('bestStart').textContent = t('best', b); }; renderBest0();
 
 /* ===== Input ===== */
 addEventListener('keydown', e => {
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; keys[k] = true;
   if (e.key === ' ') { e.preventDefault(); tryDive(); }
-  if (!running && e.key === 'Enter') start();
+  if (running && (e.key === 'p' || e.key === 'Escape')) setPaused(!paused);
+  else if (!running && e.key === 'Enter') start();
 });
 addEventListener('keyup', e => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; keys[k] = false; });
 let lastTap = 0;
