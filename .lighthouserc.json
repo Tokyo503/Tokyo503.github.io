@@ -2,7 +2,12 @@
   "ci": {
     "collect": {
       "staticDistDir": ".",
-      "url": ["http://localhost/index.html", "http://localhost/oasis-falcon/index.html"],
+      "url": [
+        "http://localhost/index.html",
+        "http://localhost/oasis-falcon/index.html",
+        "http://localhost/privacy.html",
+        "http://localhost/terms.html"
+      ],
       "numberOfRuns": 1
     }
   }
