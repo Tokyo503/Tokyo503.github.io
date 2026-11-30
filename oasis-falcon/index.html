@@ -1019,7 +1019,16 @@ $('submitBtn').addEventListener('click', submitScore);
 $('playerName').value = store.get('oasisFalconName') || '';
 loadBoards().then(ok => { if (ok) $('submitBox').dataset.online = '1'; });
 // Anonymous play counter (no personal data): one 'visit' per page load, one 'run' per game started.
+// Local copies (file:, localhost) and automated browsers (CI Lighthouse, tests) are not counted:
+// before this guard every recorded visit came from CI. ?count=1 forces counting for a manual check.
+function countsPlays(loc, nav) {
+  if (/[?&]count=1\b/.test(loc.search || '')) return true;
+  if (nav && nav.webdriver) return false;
+  if (loc.protocol === 'file:') return false;
+  return !/^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0)$/.test(loc.hostname);
+}
 function logPlay(kind) {
+  if (!countsPlays(location, navigator)) return;
   try { fetch(BOARD.url + '/rest/v1/rpc/log_play', { method: 'POST', keepalive: true,
     headers: { apikey: BOARD.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_kind: kind, p_build: 'web' }) }).catch(() => {}); } catch (e) {}
 }
