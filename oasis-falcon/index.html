@@ -85,6 +85,7 @@
   #pause { background:rgba(20,8,18,.8); z-index:7; }
   .btn3 { margin-top:12px; font-size:16px; padding:9px 22px; background:#0006; color:#fff; border:2px solid #fff5; box-shadow:none; }
   #overBest.newBest { color:var(--gold); font-size:20px; font-weight:800; }
+  #overTip { max-width:420px; margin:6px auto; font-size:15px; line-height:1.6; opacity:.9; }
   .hidden { display:none !important; }
   .legend { display:flex; gap:14px; flex-wrap:wrap; justify-content:center; margin-top:18px; font-size:14px; }
   .legend span { background:#0005; padding:6px 10px; border-radius:10px; }
@@ -125,7 +126,7 @@
   <button id="skinBtn" type="button"><canvas id="skinPrev" width="48" height="48"></canvas><span id="skinName"></span></button>
   <p id="skinHint"></p>
   <div class="board hidden" id="boardStart"><h3 data-i18n="globalBoard"></h3><ol></ol></div>
-  <p style="font-size:13px;opacity:.75"><a href="godot/" style="color:#ffd25e">Godot</a> · <a href="privacy.html" style="color:#ffd25e">الخصوصية · Privacy</a></p>
+  <p style="font-size:13px;opacity:.75"><a href="godot/" style="color:#ffd25e">Godot</a> · <a href="privacy.html" style="color:#ffd25e">الخصوصية · Privacy</a> · <a href="oasis-falcon.apk" style="color:#ffd25e" download>Android (APK)</a></p>
   <p id="bestStart" style="font-size:14px;opacity:.75"></p>
 </div>
 
@@ -144,6 +145,7 @@
   <h1 id="overTitle"></h1>
   <p id="overScore" style="font-size:22px"></p>
   <p id="overBest"></p>
+  <p id="overTip"></p>
   <ul id="unlocks"></ul>
   <div id="submitBox" class="hidden">
     <div id="submitRow"><input id="playerName" maxlength="16" data-i18n-ph="yourName" autocomplete="nickname"><button id="submitBtn" type="button" data-i18n="submit"></button></div>
@@ -194,6 +196,21 @@ const I18N = {
     up_spring: ['نبع جديد', '+30 ماء للواحة'], up_feather: ['ريشة إضافية', 'حياة إضافية'], up_dates: ['تمر مبارك', 'كل تمرة تعطي +3 ماء إضافي'],
     sk_classic: ['الصقر الأصيل', 'متاح دائماً'], sk_golden: ['الصقر الذهبي', 'اصطد 100 جرادة (مجموع كل الجولات)'],
     sk_night: ['صقر الليل', 'اصمد حتى الليل (الموجة 5)'], sk_royal: ['الصقر الملكي', 'اهزم ملكة الجراد'],
+    tipLabel: '💡 من دفتر الصقّار:', tips: [
+      'صقر الشاهين أسرع كائن حي، فقد تتجاوز سرعته 300 كم في الساعة أثناء الانقضاض.',
+      'أدرجت اليونسكو الصقارة في قائمة التراث الثقافي غير المادي عام 2010، ومن الدول التي قدّمت الملف السعودية والإمارات.',
+      'يرى الصقر أوضح من الإنسان بمرتين إلى ثلاث مرات، فيلمح فريسته من بعيد.',
+      'الصقر الحُرّ من أشهر صقور الصيد عند العرب منذ مئات السنين.',
+      'البرقع غطاء جلدي يوضع على رأس الصقر ليهدأ قبل الصيد.',
+      'الجرادة الصحراوية تأكل كل يوم ما يقارب وزنها من النبات.',
+      'سرب الجراد قد يقطع أكثر من 100 كم في اليوم مع الريح.',
+      'النخلة قلب الواحة، وقد تعطي النخلة الواحدة عشرات الكيلوغرامات من التمر في الموسم.',
+      'الجراد الملكي يحتاج ضربتين، لكن انقضاضاً واحداً يكفيه.',
+      'لا تفوّت التمر الذهبي: يعطي نقاطاً ويعيد الماء للواحة.',
+      'اضرب عقرب الرمل وهو طالع، قبل أن يختفي في الرمل.',
+      'احفظ الانقضاض لملكة الجراد، فالضربات العادية لا تهزمها.',
+      'تحدي اليوم واحد لكل اللاعبين، فقارن نتيجتك بنتائج أصحابك.',
+    ],
   },
   en: {
     title: 'Oasis Falcon', langSwitch: 'العربية', sound: 'Sound', dive: 'Dive', shield: 'Wind shield', wave: 'Wave {0}',
@@ -213,6 +230,21 @@ const I18N = {
     up_spring: ['New spring', '+30 water for the oasis'], up_feather: ['Extra feather', 'One more life'], up_dates: ['Blessed dates', 'Each date gives +3 more water'],
     sk_classic: ['Classic falcon', 'Always available'], sk_golden: ['Golden falcon', 'Catch 100 locusts (all runs combined)'],
     sk_night: ['Night falcon', 'Survive until night (wave 5)'], sk_royal: ['Royal falcon', 'Defeat the locust queen'],
+    tipLabel: '💡 From the falconer’s notebook:', tips: [
+      'The peregrine falcon is the fastest living animal: in a dive it can pass 300 km/h.',
+      'UNESCO added falconry to its Intangible Cultural Heritage list in 2010; Saudi Arabia and the UAE were among the countries behind the file.',
+      'A falcon sees two to three times more sharply than a person, so it spots prey from far away.',
+      'The saker falcon has been a favourite hunting falcon in Arabia for centuries.',
+      'The burqa is a leather hood that keeps a falcon calm before the hunt.',
+      'A desert locust eats roughly its own weight in plants every day.',
+      'A locust swarm can travel more than 100 km a day with the wind.',
+      'The date palm is the heart of an oasis; one palm can give dozens of kilograms of dates a season.',
+      'A royal locust takes two hits, but a single dive is enough.',
+      'Don\'t miss the golden dates: they give points and water for the oasis.',
+      'Hit the sand scorpion while it is up, before it slips back into the sand.',
+      'Save your dive for the locust queen: normal hits cannot beat her.',
+      'The daily challenge is the same for every player, so compare your score with your friends.',
+    ],
   },
 };
 let LANG = 'ar';
@@ -898,6 +930,7 @@ function gameOver(title) {
   $('overTitle').textContent = DAILY ? t('dailyTitle') + ' · ' + title : title;
   $('overScore').textContent = t('overScore', S.score, S.wave);
   $('overBest').textContent = newBest ? t('newBest', best) : t('best', best); $('overBest').classList.toggle('newBest', newBest);
+  const tips = t('tips'); $('overTip').textContent = t('tipLabel') + ' ' + tips[Math.floor(Math.random() * tips.length)];
   if (newBest) haptic([40, 60, 40]);
   $('over').classList.remove('hidden'); $('hud').classList.add('hidden'); $('shieldPill').classList.add('hidden'); $('dive').style.display = 'none';
 }
