@@ -48,6 +48,9 @@
   .trailer{display:block;width:100%;max-width:270px;height:auto;aspect-ratio:9/16;margin:12px 0 0;border-radius:12px;background:#000}
   .en{direction:ltr;text-align:left;border-top:1px solid var(--line);margin-top:40px;padding-top:16px}
   nav{margin-top:16px;font-size:.95em}
+  #ask[hidden]{display:none} #askForm{display:flex;gap:8px;flex-wrap:wrap}
+  #askQ{flex:1 1 220px;min-width:0;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--fg);font:inherit}
+  #askBtn{cursor:pointer;font:inherit} #askA{white-space:pre-wrap;margin:12px 0 0;color:var(--fg)}
 </style>
 </head>
 <body>
@@ -87,6 +90,18 @@
     </section>
   </div>
 
+  <section class="card" id="ask" hidden>
+    <h3>🤖 اسأل طوكيو</h3>
+    <p>سؤال سريع عن القناة أو لعبة صقر الواحة؟ يجاوبك مساعد ذكاء اصطناعي مجاني (حتى 5 أسئلة في اليوم).</p>
+    <form id="askForm">
+      <label for="askQ" class="note" style="flex-basis:100%">سؤالك</label>
+      <input id="askQ" maxlength="300" required placeholder="مثلاً: كيف أهزم ملكة الجراد؟" autocomplete="off">
+      <button class="btn primary" id="askBtn" type="submit">اسأل</button>
+    </form>
+    <p id="askA" aria-live="polite"></p>
+    <p class="note">الإجابات آلية وقد تخطئ. لا نحفظ نص سؤالك؛ التفاصيل في <a href="privacy.html">سياسة الخصوصية</a>.</p>
+  </section>
+
   <h2>عن تطبيق Tokyo503</h2>
   <p><strong>تطبيق Tokyo503</strong> أداة داخلية يستعملها صاحب القناة فقط لإدارة قناته على يوتيوب عبر <strong>خدمات <span class="nw">YouTube API</span></strong>: رفع فيديوهات القناة نفسها، وتحديث عناوينها، وقراءة إحصائياتها. لا يستعمله أحد غيره ولا يطلب بيانات أي شخص آخر.</p>
   <nav><a href="privacy.html">سياسة الخصوصية</a> · <a href="terms.html">شروط الخدمة</a></nav>
@@ -100,5 +115,23 @@
 <p><strong>The Tokyo503 app</strong> is an internal tool used only by the channel owner to manage his own YouTube channel through <strong>YouTube API Services</strong>: uploading the channel's own videos, updating their titles, and reading their statistics. Nobody else uses it and it requests no one else's data.</p>
 <nav><a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Service</a></nav>
 </div>
+<script>
+(() => {
+  // "Ask Tokyo": shown only when the free AI keys are set on the ask function (GET -> {ready:true}).
+  const U = 'https://zlfaqmcvjwevnaxftjoh.supabase.co/functions/v1/ask', box = document.getElementById('ask');
+  const A = document.getElementById('askA'), B = document.getElementById('askBtn'), Q = document.getElementById('askQ');
+  const ERR = { limit: 'وصلت حد 5 أسئلة اليوم، ارجع بكرة 🙏', length: 'اكتب سؤالاً قصيراً (حتى 300 حرف).', busy: 'المساعد مشغول الحين، جرّب بعد شوي.' };
+  fetch(U).then(r => r.json()).then(d => { if (d && d.ready) box.hidden = false; }).catch(() => {});
+  document.getElementById('askForm').addEventListener('submit', async e => {
+    e.preventDefault(); const q = Q.value.trim(); if (q.length < 2) return;
+    B.disabled = true; A.textContent = '…';
+    try {
+      const r = await fetch(U, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ q }) });
+      const d = await r.json(); A.textContent = d.answer || ERR[d.error] || ERR.busy;
+    } catch (_) { A.textContent = ERR.busy; }
+    B.disabled = false;
+  });
+})();
+</script>
 </body>
 </html>
