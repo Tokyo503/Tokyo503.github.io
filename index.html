@@ -13,14 +13,19 @@
 <meta property="og:title" content="Tokyo 503 — ألعاب وأنمي وزراعة منزلية">
 <meta property="og:description" content="قناة Shorts عربية لجمهور الخليج، ولعبة صقر الواحة المجانية.">
 <meta property="og:url" content="https://tokyo503.github.io/">
-<meta property="og:image" content="https://tokyo503.github.io/oasis-falcon/icons/icon_512.png">
+<meta property="og:image" content="https://tokyo503.github.io/media/og-tokyo503.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tokyo 503: ألعاب وأنمي وزراعة منزلية، ولعبة صقر الواحة">
 <meta property="og:locale" content="ar_SA">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://tokyo503.github.io/media/og-tokyo503.jpg">
 <link rel="icon" type="image/png" sizes="192x192" href="oasis-falcon/icons/icon_192.png">
 <link rel="apple-touch-icon" href="oasis-falcon/icons/icon_192.png">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Organization","name":"Tokyo 503","url":"https://tokyo503.github.io/",
- "sameAs":["https://www.youtube.com/@tokyo_503","https://www.tiktok.com/@tokyo.966"]}
+ "logo":"https://tokyo503.github.io/oasis-falcon/icons/icon_512.png",
+ "sameAs":["https://www.youtube.com/@tokyo_503","https://www.tiktok.com/@tokyo.966","https://www.instagram.com/tokyo50398/","https://www.facebook.com/profile.php?id=61550114257565"]}
 </script>
 <style>
   :root{--bg:#fafafa;--fg:#1b1b1f;--mute:#5d5d66;--card:#fff;--line:#e3e3e8;--acc:#0b57d0;--gold:#b27500}
@@ -32,10 +37,12 @@
   a{color:var(--acc)} a:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px}
   .social{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0;list-style:none}
   .social a,.btn{display:inline-block;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);text-decoration:none}
-  .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+  .grid{display:grid;gap:12px;align-items:start;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
   .card h3{margin:0 0 4px;font-size:1.05rem} .card p{margin:0 0 12px;color:var(--mute);font-size:.95rem}
   .card .links{display:flex;flex-wrap:wrap;gap:8px}
+  .btn.primary{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:700}
+  .nw{white-space:nowrap}
   .card img{width:48px;height:48px;border-radius:12px;float:left;margin-inline-start:8px}
   .note{color:var(--mute);font-size:.85rem}
   .trailer{display:block;width:100%;max-width:270px;height:auto;aspect-ratio:9/16;margin:12px 0 0;border-radius:12px;background:#000}
@@ -50,6 +57,8 @@
   <ul class="social">
     <li><a href="https://www.youtube.com/@tokyo_503" rel="me">يوتيوب <bdi dir="ltr">@tokyo_503</bdi></a></li>
     <li><a href="https://www.tiktok.com/@tokyo.966" rel="me">تيك توك <bdi dir="ltr">@tokyo.966</bdi></a></li>
+    <li><a href="https://www.instagram.com/tokyo50398/" rel="me">إنستقرام <bdi dir="ltr">@tokyo50398</bdi></a></li>
+    <li><a href="https://www.facebook.com/profile.php?id=61550114257565" rel="me">فيسبوك</a></li>
   </ul>
 </header>
 
@@ -57,15 +66,16 @@
   <h2>المشاريع</h2>
   <div class="grid">
     <section class="card">
-      <img src="oasis-falcon/icons/icon_192.png" alt="" width="48" height="48" loading="lazy">
+      <img src="media/oasis-falcon-icon-96.webp" alt="" width="48" height="48">
       <h3>صقر الواحة</h3>
       <p>لعبة أركيد عربية مجانية: احمِ الواحة من أسراب الجراد. تشتغل في المتصفح بدون تثبيت.</p>
       <div class="links">
-        <a class="btn" href="oasis-falcon/index.html">العب الآن</a>
+        <a class="btn primary" href="oasis-falcon/index.html">العب الآن</a>
         <a class="btn" href="oasis-falcon/godot/index.html">نسخة Godot</a>
         <a class="btn" href="oasis-falcon/oasis-falcon.apk" download>أندرويد APK (56 MB)</a>
       </div>
       <video class="trailer" src="media/oasis-falcon-trailer.mp4" poster="media/oasis-falcon-trailer.jpg" controls playsinline preload="none" width="540" height="960" aria-label="فيديو لعب من صقر الواحة (29 ثانية)"></video>
+      <p class="note">الفيديو نفسه على <a href="https://youtu.be/0jYEz3plE0I">يوتيوب</a>.</p>
     </section>
     <section class="card">
       <h3>وكيل المراجحة</h3>
@@ -78,7 +88,7 @@
   </div>
 
   <h2>عن تطبيق Tokyo503</h2>
-  <p><strong>تطبيق Tokyo503</strong> أداة داخلية يستعملها صاحب القناة فقط لإدارة قناته على يوتيوب عبر <strong>خدمات YouTube API</strong>: رفع فيديوهات القناة نفسها، وتحديث عناوينها، وقراءة إحصائياتها. لا يستعمله أحد غيره ولا يطلب بيانات أي شخص آخر.</p>
+  <p><strong>تطبيق Tokyo503</strong> أداة داخلية يستعملها صاحب القناة فقط لإدارة قناته على يوتيوب عبر <strong>خدمات <span class="nw">YouTube API</span></strong>: رفع فيديوهات القناة نفسها، وتحديث عناوينها، وقراءة إحصائياتها. لا يستعمله أحد غيره ولا يطلب بيانات أي شخص آخر.</p>
   <nav><a href="privacy.html">سياسة الخصوصية</a> · <a href="terms.html">شروط الخدمة</a></nav>
 </main>
 
@@ -86,6 +96,7 @@
 <h2>Tokyo 503</h2>
 <p>An Arabic YouTube Shorts channel for a Gulf audience about gaming, anime and home gardening.</p>
 <p><strong>Projects:</strong> <a href="oasis-falcon/index.html">Oasis Falcon</a>, a free Arabic arcade game for the browser and Android, and a <a href="polymarket/index.html">live dashboard</a> of a Polymarket trading experiment that uses virtual money only.</p>
+<p><strong>Follow:</strong> <a href="https://www.youtube.com/@tokyo_503">YouTube</a> · <a href="https://www.tiktok.com/@tokyo.966">TikTok</a> · <a href="https://www.instagram.com/tokyo50398/">Instagram</a> · <a href="https://www.facebook.com/profile.php?id=61550114257565">Facebook</a></p>
 <p><strong>The Tokyo503 app</strong> is an internal tool used only by the channel owner to manage his own YouTube channel through <strong>YouTube API Services</strong>: uploading the channel's own videos, updating their titles, and reading their statistics. Nobody else uses it and it requests no one else's data.</p>
 <nav><a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Service</a></nav>
 </div>
