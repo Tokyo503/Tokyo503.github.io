@@ -125,7 +125,7 @@
   <button id="skinBtn" type="button"><canvas id="skinPrev" width="48" height="48"></canvas><span id="skinName"></span></button>
   <p id="skinHint"></p>
   <div class="board hidden" id="boardStart"><h3 data-i18n="globalBoard"></h3><ol></ol></div>
-  <p style="font-size:13px;opacity:.75"><a href="godot/" style="color:#ffd25e">Godot</a> · <a href="privacy.html" style="color:#ffd25e">الخصوصية · Privacy</a> · <a href="oasis-falcon.apk" style="color:#ffd25e" download>Android (APK)</a></p>
+  <p style="font-size:13px;opacity:.75"><a href="godot/" style="color:#ffd25e">Godot</a> · <a href="privacy.html" style="color:#ffd25e">الخصوصية · Privacy</a></p>
   <p id="bestStart" style="font-size:14px;opacity:.75"></p>
 </div>
 
@@ -949,7 +949,7 @@ async function shareCard() {
   const c = makeShareCard(lastCard);
   const blob = await new Promise(r => c.toBlob(r, 'image/png'));
   const file = new File([blob], 'oasis-falcon-' + lastCard.score + '.png', { type: 'image/png' });
-  const text = t('shareText', lastCard.score) + ' https://tokyo503.github.io/oasis-falcon/';
+  const text = t('shareText', lastCard.score) + ' https://tokyo503.github.io/oasis-falcon/?ref=share';
   try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text }); return 'shared'; } } catch (e) { if (e.name === 'AbortError') return 'cancelled'; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000); return 'downloaded';
@@ -1028,10 +1028,19 @@ function countsPlays(loc, nav) {
   if (loc.protocol === 'file:') return false;
   return !/^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0)$/.test(loc.hostname);
 }
+// Where the visit came from: only our own ?ref= tag (video end card, YouTube description, shared score), never the
+// referrer or anything about the player. A short lowercase token or null.
+function playSource(search) {
+  const m = /[?&]ref=([a-z0-9_-]{1,24})(?:&|$)/.exec(search || '');
+  return m ? m[1] : null;
+}
 function logPlay(kind) {
   if (!countsPlays(location, navigator)) return;
-  try { fetch(BOARD.url + '/rest/v1/rpc/log_play', { method: 'POST', keepalive: true,
-    headers: { apikey: BOARD.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_kind: kind, p_build: 'web' }) }).catch(() => {}); } catch (e) {}
+  const send = body => fetch(BOARD.url + '/rest/v1/rpc/log_play', { method: 'POST', keepalive: true,
+    headers: { apikey: BOARD.key, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const base = { p_kind: kind, p_build: 'web' }, src = playSource(location.search);
+  // p_src needs the 3-argument log_play; if the database still has the 2-argument one, send the plain row instead
+  try { (src ? send(Object.assign({ p_src: src }, base)).then(r => { if (!r.ok) return send(base); }) : send(base)).catch(() => {}); } catch (e) {}
 }
 logPlay('visit');
 
